@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Opening…</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #14171B; color: #F2F3F5; font: 16px system-ui, sans-serif; text-align: center; }
+  a { color: #6A9BDC; }
+</style>
+</head>
+<body>
+<p id="msg">Opening…</p>
+<script>
+/*
+ * QR label forwarder. Labels point here; this page sends each scan to the current app link.
+ * If an app's link ever changes, edit the two lines below. Printed labels keep working.
+ *
+ *   ?t=B003      -> Tote Finder, tote B003
+ *   ?p=P-001     -> Tote Finder, shelf P-001
+ *   ?a=9MM-001   -> Ammo Finder, can 9MM-001
+ *   ?s=AS-001    -> Ammo Finder, shelf AS-001
+ *
+ * No data is stored or sent anywhere; the browser just moves on to Google, which asks you to sign in.
+ */
+var TOTE_FINDER = 'PASTE_TOTE_FINDER_EXEC_URL_HERE';
+var AMMO_FINDER = 'PASTE_AMMO_FINDER_EXEC_URL_HERE';
+
+(function () {
+  var routes = { t: [TOTE_FINDER, 'tote'], p: [TOTE_FINDER, 'place'], a: [AMMO_FINDER, 'can'], s: [AMMO_FINDER, 'shelf'] };
+  var ok = function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u); };
+  var q = new URLSearchParams(location.search);
+  for (var k in routes) {
+    var v = q.get(k);
+    if (v === null) continue;
+    var app = routes[k][0];
+    if (!/^[A-Za-z0-9._-]{1,24}$/.test(v)) break;                // only plain IDs pass through
+    if (!ok(app)) { document.getElementById('msg').textContent = 'This label\u2019s app link hasn\u2019t been set up yet.'; return; }
+    location.replace(app + '?' + routes[k][1] + '=' + encodeURIComponent(v));
+    return;
+  }
+  var links = [];
+  if (ok(TOTE_FINDER)) links.push('<a href="' + TOTE_FINDER + '">Tote Finder</a>');
+  if (ok(AMMO_FINDER)) links.push('<a href="' + AMMO_FINDER + '">Ammo Finder</a>');
+  document.getElementById('msg').innerHTML = links.length ? links.join(' &nbsp;·&nbsp; ') : 'Nothing to open.';
+})();
+</script>
+</body>
+</html>

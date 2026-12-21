@@ -8,7 +8,12 @@
   // Dedicated link for Ammo Finder on GitHub Pages: hunger4468.github.io/go/ammo.html
   // If the web app link ever changes, edit this line (and AMMO_FINDER in index.html).
   var WEBAPP = 'https://script.google.com/macros/s/AKfycbxShMYo5tAScDR3vLfzZPCgOFm-NQagat1EbVGOtvCewMrzlLof_6J-HubrKit7jrQ/exec';
-  location.replace(WEBAPP + location.search);
+  // Short label codes (like ?a=9MM-001) are turned into the app's own names (?can=9MM-001).
+  var SHORT = {a:'can',s:'shelf'};
+  var q = new URLSearchParams(location.search), out = new URLSearchParams();
+  q.forEach(function (v, k) { out.append(SHORT[k] || k, v); });
+  var qs = out.toString();
+  location.replace(WEBAPP + (qs ? '?' + qs : ''));
 </script>
 </head>
 <body style="font-family:Arial,sans-serif;color:#1C549E">Opening Ammo Finder…</body>

@@ -8,7 +8,12 @@
   // Dedicated link for Tote Finder on GitHub Pages: hunger4468.github.io/go/tote.html
   // If the web app link ever changes, edit this line (and TOTE_FINDER in index.html).
   var WEBAPP = 'https://script.google.com/macros/s/AKfycbzGw3xs6URc9YhEK8wm8KNL59-NIDVam0b4mwxGif4FaVPHxa4aComBpfrjD_QNzjnU8Q/exec';
-  location.replace(WEBAPP + location.search);
+  // Short label codes (like ?a=9MM-001) are turned into the app's own names (?can=9MM-001).
+  var SHORT = {t:'tote',p:'place'};
+  var q = new URLSearchParams(location.search), out = new URLSearchParams();
+  q.forEach(function (v, k) { out.append(SHORT[k] || k, v); });
+  var qs = out.toString();
+  location.replace(WEBAPP + (qs ? '?' + qs : ''));
 </script>
 </head>
 <body style="font-family:Arial,sans-serif;color:#1C549E">Opening Tote Finder…</body>
